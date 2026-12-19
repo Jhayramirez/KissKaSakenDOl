@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snapchat profiles</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="mark">KissKaSakenDOl</p>
+      <h1>Snapchat profiles</h1>
+      <a class="text-btn page-back" href="/">Back to the desk</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <p class="lede">Every profile on the SNAPCHAT desktop. Open one, then mark it alive or no.</p>
+      <div class="row">
+        <input id="find" type="search" placeholder="Find a profile" autocomplete="off">
+        <button id="reload" type="button" class="ghost">Reload</button>
+      </div>
+      <div class="filters" role="group" aria-label="Filter">
+        <button type="button" class="ghost" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="ghost" data-filter="unmarked" aria-pressed="false">Unmarked</button>
+        <button type="button" class="ghost" data-filter="alive" aria-pressed="false">Alive</button>
+        <button type="button" class="ghost" data-filter="no" aria-pressed="false">No</button>
+        <button type="button" class="ghost" data-filter="reserve" aria-pressed="false">Reserve</button>
+        <button type="button" class="ghost" data-filter="running" aria-pressed="false">Open</button>
+      </div>
+      <p id="counts" class="counts"></p>
+      <p id="note" class="hint"></p>
+      <div id="list" class="profile-list"></div>
+    </section>
+  </main>
+  <script src="/assets/profiles.js"></script>
+</body>
+</html>

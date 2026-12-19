@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KissKaSakenDOl</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="mark">KissKaSakenDOl <span id="app-version" class="ver">v1.1.0</span></p>
+      <h1>One desk</h1>
+      <a class="ghost page-link" href="/profiles">Snapchat profiles</a>
+    </div>
+    <button id="conn-open" class="conn-btn" type="button" aria-haspopup="dialog">
+      <span id="conn-dot" class="dot"></span>
+      <span id="conn-label">Linken</span>
+    </button>
+  </header>
+
+  <div id="conn-panel" class="panel" hidden role="dialog" aria-labelledby="conn-title">
+    <div class="panel-head">
+      <h2 id="conn-title">Connections</h2>
+      <button id="conn-close" type="button" class="text-btn">Close</button>
+    </div>
+
+    <label for="kiss-login">Login key</label>
+    <input id="kiss-login" type="password" autocomplete="off" placeholder="Paste the VA login key">
+    <p class="hint">From the KissKaSakenDOl page on 21snaps. The VA name and service keys come from there.</p>
+    <p id="kiss-status" class="hint"></p>
+
+    <label for="linken-port">Linken Sphere port</label>
+    <div class="row">
+      <input id="linken-port" inputmode="numeric" autocomplete="off" value="40080">
+      <button id="linken-check" type="button" class="ghost">Check</button>
+    </div>
+    <p id="linken-result" class="hint"></p>
+
+    <button id="settings-save" type="button" class="solid">Save</button>
+    <p id="settings-note" class="hint"></p>
+  </div>
+  <button id="conn-backdrop" class="backdrop" type="button" hidden aria-label="Close connections"></button>
+
+  <main>
+    <section class="card">
+      <h2><span class="step">00</span> Desk</h2>
+      <p class="lede">One date, several sessions. A session keeps the proxy, number, mail, and browser.</p>
+      <div class="row">
+        <input id="desk-date" type="date">
+        <button id="desk-create" type="button" class="solid">Create desk</button>
+      </div>
+      <div id="desk-list" class="users"></div>
+      <div class="table-bar">
+        <button id="session-create" type="button" class="solid" disabled>New session</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th>Username</th>
+              <th>Password</th>
+              <th>SMS</th>
+              <th>Connection</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="session-list"></tbody>
+        </table>
+      </div>
+      <p id="active-label" class="locked">Choose a session to fill the desk.</p>
+      <p id="desk-error" class="hint"></p>
+    </section>
+
+    <section class="card" id="proxy-card">
+      <div class="head">
+        <h2><span class="step">01</span> Proxy</h2>
+        <p class="locked">USA · T-Mobile</p>
+        <button id="generate" type="button" class="solid" disabled>Generate</button>
+      </div>
+      <p id="proxy-error" class="hint bad"></p>
+      <div id="proxy-result" class="proxy" hidden>
+        <div id="qr" class="qr"></div>
+        <div class="proxy-meta">
+          <p id="proxy-label" class="result-title"></p>
+          <p class="hint"><span id="proxy-host"></span>:<span id="proxy-port"></span> · HTTP</p>
+          <p class="mono break"><span class="k">User</span><span id="proxy-user"></span></p>
+          <p class="mono"><span class="k">Pass</span><span id="proxy-pass"></span></p>
+          <p id="geo-status" class="hint">Check runs after generate.</p>
+          <dl id="geo-facts" class="geo-line" hidden>
+            <div><dt>IP</dt><dd id="geo-ip"></dd></div>
+            <div><dt>Place</dt><dd id="geo-place"></dd></div>
+            <div><dt>Zone</dt><dd id="geo-zone"></dd></div>
+            <div><dt>ISP</dt><dd id="geo-isp"></dd></div>
+          </dl>
+          <div class="actions">
+            <button id="copy-line" type="button" class="ghost">Copy line</button>
+            <button id="copy-rocket" type="button" class="ghost">Shadowrocket</button>
+            <button id="recheck" type="button" class="ghost">Check IP</button>
+            <button id="rotate" type="button" class="ghost">Rotate IP</button>
+          </div>
+          <p id="rotation-line" class="hint break" hidden></p>
+          <pre id="rotate-result" class="output" hidden></pre>
+        </div>
+      </div>
+      <p id="proxy-empty" class="empty">The QR shows up here after you generate.</p>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2><span class="step">02</span> Number</h2>
+        <button id="sms-buy" type="button" class="solid" disabled>Get Snapchat number</button>
+      </div>
+      <p class="lede">Snapchat. The page checks for the code every 3 seconds.</p>
+      <p id="sms-error" class="hint bad"></p>
+
+      <div id="sms-card" class="sms" hidden>
+        <button id="sms-phone" type="button" class="phone" title="Copy number"></button>
+        <p id="sms-status" class="hint"></p>
+        <p id="sms-code" class="code"></p>
+        <p id="sms-message" class="hint break"></p>
+        <button id="sms-cancel" type="button" class="ghost">Stop waiting</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="head">
+        <h2><span class="step">03</span> Mail</h2>
+        <button id="mail-buy" type="button" class="solid" disabled>Get iCloud mail</button>
+      </div>
+      <p class="lede">Snapchat on iCloud. The page checks for the link every 3 seconds.</p>
+      <p id="mail-error" class="hint bad"></p>
+      <div id="mail-card" class="sms" hidden>
+        <button id="mail-address" type="button" class="phone" title="Copy address"></button>
+        <p id="mail-status" class="hint"></p>
+        <a id="mail-link" class="mail-link" target="_blank" rel="noopener" hidden></a>
+        <p id="mail-preview" class="hint break"></p>
+        <div class="actions">
+          <button id="mail-copy" type="button" class="ghost" hidden>Copy link</button>
+          <button id="mail-cancel" type="button" class="ghost">Stop waiting</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">04</span> Browser</h2>
+      <p class="lede">Linken name and description. The connection is the pasted HTTP proxy.</p>
+      <p id="va-locked" class="locked">Save the login key in Connections</p>
+      <label for="account-req">REQ</label>
+      <input id="account-req" autocomplete="off" placeholder="Optional">
+      <p class="hint">If this is filled, the description starts with REQ and the code.</p>
+      <label for="account-user">Username</label>
+      <input id="account-user" autocomplete="off" placeholder="jordan.m">
+      <label for="account-pass">Password</label>
+      <input id="account-pass" type="text" autocomplete="off" placeholder="Account password">
+      <label for="mars-line">Connection</label>
+      <input id="mars-line" autocomplete="off" spellcheck="false" placeholder="46.203.145.230:44444:14aa88ce2878a:039f9621c0">
+      <p class="hint">HTTP · MARSPROXY. Paste host:port:username:password.</p>
+      <p id="profile-name" class="result-title">Elena Cruz - jordan.m</p>
+      <pre id="desc-preview" class="output">REQ : 1234567890
+
+Account
+Username: jordan.m
+Password: Northline-2048
+
+Connection
+Protocol: HTTP
+ISP: MARSPROXY
+Host: 46.203.145.230
+Port: 44444
+Proxy username: 14aa88ce2878a
+Proxy password: 039f9621c0
+
+AnyIP
+Profile: tmobile-b482571b
+ISP: T-Mobile USA, INC.
+Country: United States
+
+Number
+Phone: +15305310432
+
+Mail
+Address: jordan.m@icloud.com
+
+Record
+Date created: 24 November 2026
+VA created: Elena Cruz</pre>
+      <p id="linken-error" class="hint bad"></p>
+      <button id="open-linken" type="button" class="solid" disabled>Create and open session</button>
+      <button id="copy-sheet" type="button" class="ghost" hidden>Copy for sheet</button>
+      <p class="hint">DATE, Username, Password, SMS used, Mail used, Proxy used in Connection</p>
+      <div id="linken-card" class="sms" hidden>
+        <p id="linken-name" class="result-title"></p>
+        <p id="linken-meta" class="hint break"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
