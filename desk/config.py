@@ -18,7 +18,7 @@ DATA = ROOT / "data"
 CONFIG_PATH = DATA / "config.json"
 LAST_PATH = DATA / "last_proxy.json"
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 DEFAULTS = {
     "anyip_api_key": "",

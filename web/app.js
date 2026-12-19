@@ -44,16 +44,34 @@ function closePanel() {
   $("conn-backdrop").hidden = true;
 }
 
+function bytes(value) {
+  const n = Number(value || 0);
+  const sign = n < 0 ? "-" : "";
+  const abs = Math.abs(n);
+  if (abs < 1000) return `${sign}${abs} B`;
+  if (abs < 1000 * 1000) return `${sign}${(abs / 1000).toFixed(1)} KB`;
+  if (abs < 1000 * 1000 * 1000) return `${sign}${(abs / 1000 / 1000).toFixed(1)} MB`;
+  return `${sign}${(abs / 1000 / 1000 / 1000).toFixed(2)} GB`;
+}
+
+function dataLeft() {
+  if (!settings.va_name) return "";
+  if (!settings.data_ok) return settings.data_detail || "";
+  if (settings.data_limited) return `${bytes(settings.data_left_bytes)} left of ${bytes(settings.data_quota_bytes)}`;
+  return `${bytes(settings.data_left_bytes)} plan left`;
+}
+
 function paintSettings() {
   $("app-version").textContent = settings.version ? `v${settings.version}` : "v1.0.2";
   $("linken-port").value = settings.linken_port || 40080;
   $("kiss-login").placeholder = settings.kiss_login_set ? `Saved · ends ${settings.kiss_login_hint}` : "Paste the VA login key";
-  $("va-locked").textContent = settings.va_name || "Save the login key in Connections";
+  const left = dataLeft();
+  $("va-locked").textContent = settings.va_name ? `${settings.va_name}${left ? " · " + left : ""}` : "Save the login key in Connections";
   $("conn-label").textContent = settings.va_name ? settings.va_name : `Linken ${settings.linken_port || ""}`.trim();
   const kissNote = settings.kiss_error
     ? settings.kiss_error
     : settings.va_name
-      ? `${settings.va_name} · AnyIP ${settings.anyip_set ? "on" : "off"} · SMS ${settings.diddy_set ? "on" : "off"} · Mail ${settings.anymessage_set ? "on" : "off"}`
+      ? `${settings.va_name} · AnyIP ${settings.anyip_set ? "on" : "off"} · SMS ${settings.diddy_set ? "on" : "off"} · Mail ${settings.anymessage_set ? "on" : "off"}${left ? " · " + left : ""}`
       : "";
   setHint("kiss-status", kissNote, settings.kiss_error ? "bad" : settings.va_name ? "good" : "");
   $("generate").disabled = !settings.anyip_set || !sessionReady;

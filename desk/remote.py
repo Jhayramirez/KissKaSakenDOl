@@ -11,6 +11,7 @@ from desk.net import ApiError, call, error_message, parse_json
 DEFAULT_BASE = "https://21snaps.laravel.cloud"
 _lock = threading.Lock()
 _state: dict = {}
+_usage: dict = {}
 _error = "Paste the login key in Connections."
 _seen: set[str] = set()
 _watch_started = False
@@ -40,11 +41,12 @@ def _headers() -> dict:
 
 
 def refresh() -> dict:
-    global _state, _error
+    global _state, _error, _usage
     login = _login()
     if not login:
         with _lock:
             _state = {}
+            _usage = {}
             _error = "Paste the login key in Connections."
         return public()
     try:
@@ -52,6 +54,7 @@ def refresh() -> dict:
     except ApiError as exc:
         with _lock:
             _state = {}
+            _usage = {}
             _error = str(exc)
         return public()
     data = _json_body(raw)
@@ -61,6 +64,7 @@ def refresh() -> dict:
             message = str(data.get("error") or "")
         with _lock:
             _state = {}
+            _usage = {}
             _error = message or error_message(status, raw) or "21snaps did not accept the login key."
         return public()
     va = str(data.get("va") or "").strip()
@@ -69,6 +73,7 @@ def refresh() -> dict:
     with _lock:
         _state = data
         _error = ""
+    refresh_usage()
     return public()
 
 
@@ -84,6 +89,8 @@ def public() -> dict:
     diddy = slot("diddy")
     mail = slot("anymessage")
     rotation = slot("rotation")
+    with _lock:
+        usage = dict(_usage)
     return {
         "va_name": str(state.get("va") or "").strip(),
         "kiss_error": error,
@@ -97,6 +104,12 @@ def public() -> dict:
         "diddy_on": bool(diddy.get("on")),
         "anymessage_on": bool(mail.get("on")),
         "rotation_on": bool(rotation.get("on")),
+        "data_ok": bool(usage.get("ok")),
+        "data_limited": bool(usage.get("limited")),
+        "data_left_bytes": usage.get("left_bytes"),
+        "data_used_bytes": usage.get("consumption_bytes"),
+        "data_quota_bytes": usage.get("quota_bytes"),
+        "data_detail": str(usage.get("detail") or ""),
     }
 
 
@@ -122,6 +135,26 @@ def secret(kind: str) -> str:
 
 
 _last_refresh = 0.0
+_last_usage = 0.0
+
+
+def refresh_usage() -> None:
+    global _usage, _last_usage
+    if not _login():
+        return
+    if time.time() - _last_usage < 15:
+        return
+    _last_usage = time.time()
+    try:
+        status, raw = call(f"{base_url()}/api/kiss/usage", headers=_headers(), timeout=20)
+    except ApiError:
+        return
+    data = _json_body(raw)
+    usage = data.get("usage") if isinstance(data, dict) else None
+    if status >= 400 or not isinstance(usage, dict):
+        return
+    with _lock:
+        _usage = usage
 
 
 def refresh_if_stale() -> None:
